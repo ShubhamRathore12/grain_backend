@@ -159,7 +159,7 @@ func isT650Model(table string) bool                                    { return 
 func isGTPL124(table string) bool                                      { return false }
 func isThailandT(table string) bool                                    { return false }
 func isGTPL118(table string) bool {
-	return strings.Contains(table, "GTPL_118") || strings.Contains(table, "GTPL_149")
+	return strings.Contains(table, "GTPL_118") || strings.Contains(table, "GTPL_149") || strings.Contains(table, "GTPL_173")
 }
 func isEModel(table string) bool                                       { return false }
 func isEPModel(table string) bool                                      { return false }

@@ -81,6 +81,7 @@ var machineTimezones = map[string]*time.Location{
 	// Philippines (GMT+8)
 	"GTPL_156": mustLoadLocation("Asia/Manila"),
 	"GTPL_157": mustLoadLocation("Asia/Manila"),
+	"GTPL_173": mustLoadLocation("Asia/Manila"),
 
 	// Thailand (GMT+7)
 	"GTPL_137": mustLoadLocation("Asia/Bangkok"),

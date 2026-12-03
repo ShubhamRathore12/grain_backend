@@ -92,11 +92,19 @@ var machineTimezones = map[string]*time.Location{
 }
 
 // sourceTZ is the timezone the database physically stores timestamps in.
-// Rows are written with CURRENT_TIMESTAMP and the MySQL server generates these
-// in UTC, so raw DB datetimes are UTC. Exports parse in this zone, then convert
-// to each machine's local timezone. (The driver DSN also uses loc=UTC so
-// time.Time values from the driver carry the same, correct instant.)
-var sourceTZ = mustLoadLocation("UTC")
+// The data collectors write wall-clock IST into DATETIME columns (verified on
+// GTPL_081: a report downloaded at 12:21 IST showed 17:51 when this was UTC).
+// Exports read the raw wall clock in this zone, then convert to each machine's
+// local timezone.
+var sourceTZ = mustLoadLocation("Asia/Kolkata")
+
+// dbTimeToLocal converts a DATETIME scanned by the driver into the machine's
+// timezone. The DSN uses loc=UTC, so the driver labels the stored wall clock as
+// UTC; re-read that wall clock in sourceTZ before converting.
+func dbTimeToLocal(v time.Time, machineTZ *time.Location) time.Time {
+	src := time.Date(v.Year(), v.Month(), v.Day(), v.Hour(), v.Minute(), v.Second(), v.Nanosecond(), sourceTZ)
+	return src.In(machineTZ)
+}
 
 func mustLoadLocation(name string) *time.Location {
 	loc, err := time.LoadLocation(name)
@@ -380,7 +388,7 @@ func HandleExportCSV(w http.ResponseWriter, r *http.Request) {
 						row[ei] = string(v)
 					}
 				case time.Time:
-					row[ei] = v.In(machineTZ).Format("2006-01-02 15:04:05")
+					row[ei] = dbTimeToLocal(v, machineTZ).Format("2006-01-02 15:04:05")
 				case nil:
 					row[ei] = ""
 				default:

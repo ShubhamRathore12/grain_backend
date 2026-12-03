@@ -425,7 +425,7 @@ func HandleExportExcel(w http.ResponseWriter, r *http.Request) {
 						exportVals[ei] = string(v)
 					}
 				case time.Time:
-					exportVals[ei] = v.In(machineTZ).Format("2006-01-02 15:04:05")
+					exportVals[ei] = dbTimeToLocal(v, machineTZ).Format("2006-01-02 15:04:05")
 				case nil:
 					exportVals[ei] = ""
 				default:
